@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itinerary Banyuwangi — Claude AI Travel Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c1b2a; --paper:#eaf4f2;
+    --teal:#0fb3a3; --teal-d:#0a6b66; --amber:#f6a13c; --ember:#e8743b;
+    --glass:rgba(255,255,255,.10); --glass-strong:rgba(255,255,255,.16);
+    --stroke:rgba(255,255,255,.28); --stroke-soft:rgba(255,255,255,.16);
+    --txt:#eef6f5; --txt-dim:#a9c4c2; --shadow:rgba(3,18,24,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,sans-serif;color:var(--txt);
+    background:#06141c;
+    background-image:
+      radial-gradient(1100px 700px at 12% -8%, rgba(15,179,163,.42), transparent 60%),
+      radial-gradient(900px 650px at 100% 6%, rgba(246,161,60,.30), transparent 58%),
+      radial-gradient(800px 800px at 50% 118%, rgba(232,116,59,.30), transparent 60%),
+      linear-gradient(160deg,#06151d 0%,#0a2330 45%,#08303a 100%);
+    background-attachment:fixed;
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding:0 0 70px;overflow-x:hidden;
+  }
+  /* floating ambient orbs */
+  body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(60px);z-index:0;pointer-events:none}
+  body::before{width:340px;height:340px;background:rgba(15,179,163,.20);top:30%;left:-120px;animation:float1 18s ease-in-out infinite}
+  body::after{width:300px;height:300px;background:rgba(246,161,60,.16);bottom:8%;right:-100px;animation:float2 22s ease-in-out infinite}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,70px) scale(1.15)}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,-80px) scale(1.2)}}
+
+  .page{max-width:880px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+
+  /* ---------- HERO (3D) ---------- */
+  .hero{position:relative;margin:26px 0 8px;border-radius:30px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(15,179,163,.30),rgba(232,116,59,.22));
+    border:1px solid var(--stroke);box-shadow:0 30px 60px -20px var(--shadow),inset 0 1px 0 rgba(255,255,255,.25);
+    backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+    transform:perspective(1400px) rotateX(4deg);transform-style:preserve-3d}
+  .hero-glow{position:absolute;inset:0;background:
+    radial-gradient(600px 300px at 20% 0%,rgba(255,255,255,.22),transparent 60%);pointer-events:none}
+  .hero-inner{position:relative;padding:48px 30px 38px;text-align:center;transform:translateZ(40px)}
+  .brand{display:inline-block;font-family:"Inter";font-weight:700;font-size:11px;letter-spacing:2.5px;
+    color:#fff;background:rgba(255,255,255,.16);border:1px solid var(--stroke);
+    padding:7px 16px;border-radius:30px;backdrop-filter:blur(8px);box-shadow:0 4px 14px var(--shadow)}
+  .title{font-family:"Sora";font-weight:800;font-size:clamp(40px,9vw,72px);line-height:.96;margin-top:16px;
+    letter-spacing:-1.5px;color:#fff;text-shadow:0 14px 30px rgba(3,18,24,.5),0 2px 0 rgba(255,255,255,.18)}
+  .subtitle{font-size:14.5px;color:rgba(255,255,255,.9);margin-top:10px;font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:20px}
+  .chip{font-size:12px;font-weight:600;color:#fff;background:var(--glass);border:1px solid var(--stroke-soft);
+    padding:8px 14px;border-radius:30px;backdrop-filter:blur(8px);box-shadow:0 4px 12px var(--shadow);
+    transition:transform .25s,background .25s}
+  .chip:hover{transform:translateY(-3px) scale(1.04);background:var(--glass-strong)}
+  .hint{margin-top:22px;font-size:11.5px;color:rgba(255,255,255,.78);background:rgba(0,0,0,.18);
+    border:1px solid var(--stroke-soft);display:inline-block;padding:8px 16px;border-radius:12px;backdrop-filter:blur(6px)}
+  .hint b{color:#fff}
+
+  /* ---------- DAY HEADERS ---------- */
+  .day{margin-top:40px}
+  .dayhead{display:flex;align-items:center;gap:14px;margin:0 4px 18px}
+  .daynum{width:52px;height:52px;flex-shrink:0;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-family:"Sora";font-weight:800;font-size:22px;color:#fff;
+    background:linear-gradient(145deg,var(--teal),var(--teal-d));
+    border:1px solid var(--stroke);box-shadow:0 12px 24px -6px rgba(15,179,163,.55),inset 0 1px 0 rgba(255,255,255,.4);
+    transform:perspective(600px) rotateY(-12deg);transform-style:preserve-3d}
+  .daytitle{font-family:"Sora";font-size:19px;font-weight:700;color:#fff;line-height:1.2}
+  .daytitle span{display:block;font-family:"Inter";font-size:12px;font-weight:500;color:var(--txt-dim);margin-top:2px}
+
+  /* ---------- GLASS TABLE ---------- */
+  table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:18px;font-size:12.5px;
+    background:var(--glass);border:1px solid var(--stroke-soft);border-radius:18px;overflow:hidden;
+    backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);
+    box-shadow:0 18px 40px -18px var(--shadow)}
+  th{background:rgba(15,179,163,.30);color:#fff;text-align:left;padding:11px 12px;font-size:10px;
+    text-transform:uppercase;letter-spacing:.8px;font-weight:700;border-bottom:1px solid var(--stroke-soft)}
+  td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top;color:var(--txt)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td,table tr:hover td{background:rgba(255,255,255,.06)}
+  td:first-child{font-weight:700;color:var(--amber);font-family:"Sora"}
+
+  /* ---------- BUDGET TABLE ---------- */
+  table.budget td:last-child{font-family:"Sora";font-weight:700;color:#fff;white-space:nowrap;text-align:right}
+  table.budget th:last-child{text-align:right}
+  table.budget tr.total td{background:rgba(246,161,60,.22);border-top:1px solid var(--stroke);font-size:13.5px}
+  table.budget tr.total td:first-child{color:#fff;text-transform:uppercase;letter-spacing:.6px}
+  table.budget tr.total td:last-child{color:var(--amber);font-size:15px}
+  table.budget .est{color:var(--txt-dim);font-weight:400;font-size:10.5px}
+  .rec-img{width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:13px;display:block;
+    border:1px solid var(--stroke-soft);box-shadow:0 10px 24px -14px var(--shadow)}
+
+  /* ---------- GLASS DESTINATION CARDS (3D) ---------- */
+  .card{position:relative;margin-bottom:20px;border-radius:24px;overflow:hidden;
+    background:var(--glass);border:1px solid var(--stroke-soft);
+    backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);
+    box-shadow:0 24px 50px -22px var(--shadow),inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s;transform-style:preserve-3d}
+  .card:hover{transform:perspective(1200px) translateY(-12px) rotateX(4deg) scale(1.015) !important;
+    box-shadow:0 40px 70px -24px var(--shadow),inset 0 1px 0 rgba(255,255,255,.28)}
+  .imgwrap{width:100%;height:230px;overflow:hidden;position:relative;background:rgba(255,255,255,.04)}
+  .imgwrap::after{content:attr(data-fallback);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--txt-dim);font-size:12px;z-index:-1}
+  .card img{width:100%;height:230px;object-fit:cover;display:block;transition:transform .6s ease}
+  .card:hover img{transform:scale(1.06)}
+  .card .body{padding:18px 20px 20px;position:relative;transform:translateZ(30px)}
+  .time{display:inline-block;font-family:"Sora";font-weight:700;font-size:11px;color:#06141c;
+    background:linear-gradient(135deg,var(--amber),var(--ember));padding:5px 12px;border-radius:30px;margin-bottom:10px;
+    box-shadow:0 6px 14px -4px rgba(246,161,60,.6)}
+  .card h3{font-family:"Sora";font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+  .card .loc{font-size:11px;color:var(--amber);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:9px}
+  .card p{font-size:13px;color:var(--txt-dim);line-height:1.6}
+
+  /* ---------- WARN ---------- */
+  .warn{position:relative;border-radius:16px;padding:14px 16px;font-size:12.5px;margin:6px 2px 18px;
+    color:#ffe7c9;background:linear-gradient(135deg,rgba(246,161,60,.18),rgba(232,116,59,.12));
+    border:1px solid rgba(246,161,60,.4);backdrop-filter:blur(12px);
+    box-shadow:0 14px 30px -16px var(--shadow)}
+  .warn b{color:#fff}
+
+  /* ---------- SECTION TITLES ---------- */
+  .sectit{display:flex;align-items:center;gap:13px;margin:44px 4px 18px}
+  .sectit .ic{width:48px;height:48px;flex-shrink:0;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    font-size:23px;background:linear-gradient(145deg,rgba(15,179,163,.35),rgba(10,107,102,.3));
+    border:1px solid var(--stroke);box-shadow:0 12px 24px -8px rgba(15,179,163,.5),inset 0 1px 0 rgba(255,255,255,.3);
+    backdrop-filter:blur(8px);transform:perspective(600px) rotateY(-10deg)}
+  .sectit h2{font-family:"Sora";font-size:21px;font-weight:700;color:#fff}
+  .sectit h2 span{display:block;font-family:"Inter";font-size:12px;font-weight:500;color:var(--txt-dim);margin-top:2px}
+
+  /* ---------- GLASS REC CARDS ---------- */
+  .rec{position:relative;border-radius:18px;padding:16px 18px;margin-bottom:13px;
+    background:var(--glass);border:1px solid var(--stroke-soft);
+    backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);
+    box-shadow:0 16px 36px -18px var(--shadow),inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+  .rec:hover{transform:translateY(-5px);box-shadow:0 30px 56px -22px var(--shadow),inset 0 1px 0 rgba(255,255,255,.26)}
+  .rec .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:5px}
+  .rec h3{font-family:"Sora";font-size:15.5px;font-weight:700;color:#fff}
+  .rec .rate{flex-shrink:0;font-family:"Sora";font-weight:700;font-size:12px;color:#06141c;
+    background:linear-gradient(135deg,var(--amber),var(--ember));padding:3px 10px;border-radius:30px;white-space:nowrap;
+    box-shadow:0 6px 14px -5px rgba(246,161,60,.6)}
+  .rec .tag{font-size:10.5px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .rec p{font-size:12.5px;color:var(--txt-dim);line-height:1.55}
+  .rec .pick{display:inline-block;font-family:"Inter";background:rgba(15,179,163,.4);color:#fff;font-size:9px;font-weight:700;
+    padding:2px 8px;border-radius:6px;margin-left:7px;vertical-align:middle;letter-spacing:.5px;border:1px solid var(--stroke-soft)}
+
+  /* ---------- GMAP BUTTON ---------- */
+  .gmap{display:inline-flex;align-items:center;gap:5px;margin-top:11px;font-size:11.5px;font-weight:600;
+    color:#fff !important;text-decoration:none;padding:8px 15px;border-radius:30px;
+    background:rgba(15,179,163,.30);border:1px solid var(--stroke);backdrop-filter:blur(8px);
+    box-shadow:0 8px 18px -8px rgba(15,179,163,.55);transition:transform .25s,background .25s}
+  .gmap:hover{transform:translateY(-2px) scale(1.03);background:rgba(15,179,163,.5)}
+
+  /* ---------- FOOT ---------- */
+  .foot{margin-top:34px;border-radius:18px;padding:18px 20px;text-align:center;font-size:12px;color:var(--txt-dim);
+    background:var(--glass);border:1px solid var(--stroke-soft);backdrop-filter:blur(14px);
+    box-shadow:0 16px 36px -20px var(--shadow)}
+  .foot b{color:#fff}
+  .foot .fine{display:block;margin-top:8px;font-size:10px;color:#7f9b99}
+
+  /* ---------- 3D ENTRANCE & FLOAT ANIMATIONS (CSS-only) ---------- */
+  @keyframes riseIn{
+    from{opacity:0;transform:perspective(1000px) rotateX(11deg) translateY(48px)}
+    to{opacity:1;transform:perspective(1000px) rotateX(0) translateY(0)}
+  }
+  /* fill-mode backwards: setelah animasi selesai, transform kembali normal → hover/tilt tetap jalan */
+  .dayhead,.rec,table,.sectit,.warn,.foot{animation:riseIn .75s cubic-bezier(.2,.7,.2,1) backwards}
+  .rec:nth-of-type(2){animation-delay:.09s}
+  .rec:nth-of-type(3){animation-delay:.18s}
+
+  /* kartu destinasi: muncul rise-in lalu MELAYANG 3D terus-menerus */
+  @keyframes floatCard{
+    0%,100%{transform:perspective(1200px) translateY(0) rotateX(0) rotateY(0)}
+    50%{transform:perspective(1200px) translateY(-14px) rotateX(3deg) rotateY(-2deg)}
+  }
+  .card{animation:riseIn .8s cubic-bezier(.2,.7,.2,1) backwards, floatCard 7s ease-in-out .8s infinite}
+  .card:nth-of-type(2){animation-duration:.8s,7.8s}
+  .card:nth-of-type(3){animation-duration:.8s,6.4s}
+  .card:nth-of-type(4){animation-duration:.8s,8.6s}
+  /* hover: hentikan ambang, tilt lebih tegas (override animasi) */
+  .card:hover{animation-play-state:paused}
+
+  /* badge angka hari berputar-mengambang 3D */
+  @keyframes daynumFloat{0%,100%{transform:perspective(600px) rotateY(-16deg) translateY(0)}50%{transform:perspective(600px) rotateY(14deg) translateY(-8px)}}
+  .daynum{animation:daynumFloat 4.5s ease-in-out infinite}
+  /* ikon judul section berputar-mengambang 3D */
+  @keyframes icFloat{0%,100%{transform:perspective(600px) rotateY(-14deg) translateY(0)}50%{transform:perspective(600px) rotateY(12deg) translateY(-8px)}}
+  .sectit .ic{animation:icFloat 5.5s ease-in-out infinite}
+  /* hero "bernapas" miring 3D lebih terasa */
+  @keyframes heroBreath{0%,100%{transform:perspective(1400px) rotateX(5deg) rotateY(-1.5deg)}50%{transform:perspective(1400px) rotateX(1deg) rotateY(2.5deg)}}
+  .hero{animation:heroBreath 8s ease-in-out infinite}
+  /* chip ringkasan ikut mengambang bergantian */
+  @keyframes chipBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .chip{animation:chipBob 4s ease-in-out infinite}
+  .chip:nth-child(2){animation-delay:.5s}
+  .chip:nth-child(3){animation-delay:1s}
+  /* kilau kaca menyapu foto kartu */
+  .imgwrap::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
+    transform:translateX(-130%);animation:shine 7s ease-in-out infinite}
+  @keyframes shine{0%,55%{transform:translateX(-130%)}80%,100%{transform:translateX(130%)}}
+
+  @media (max-width:560px){
+    .hero{transform:none;border-radius:24px;animation:none}
+    .hero-inner{padding:38px 20px 30px}
+    .card:hover{transform:translateY(-6px)}
+    table{font-size:11.5px}
+    th,td{padding:8px 9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    .hero,.daynum,.sectit .ic{transform:none}
+  }
+
+  /* ---------- PRINT (PDF) ---------- */
+  @media print{
+    body{background:#08303a !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body::before,body::after{display:none}
+    *{animation:none !important}
+    .hero,.daynum,.sectit .ic,.card{transform:none !important}
+    .dayhead,.card,.rec,table,.sectit,.warn,.foot{opacity:1 !important;transform:none !important}
+    .imgwrap::before{display:none}
+    .card,.rec,table,.warn,.foot{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+    .hint{display:none}
+    @page{margin:10mm}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <span class="brand">✦ CLAUDE AI TRAVEL AGENT</span>
+      <h1 class="title">🌊 Qibty Ngebut Jet Ski di Tabuhan</h1>
+      <p class="subtitle">Open Trip 3 Hari · 2–4 Juli 2025 · bersama Qibty</p>
+      <div class="chips">
+        <span class="chip">🚗 Berangkat Kamis 1 Juli, 13:00</span>
+        <span class="chip">🏨 Santika · Dialoog</span>
+        <span class="chip">🌋 Ijen · Baluran · Green Island</span>
+      </div>
+      <div class="hint">Buka di browser → tunggu foto termuat → <b>Ctrl/Cmd + P</b> → Save as PDF</div>
+    </div>
+  </header>
+
+  <div class="day">
+    <div class="dayhead">
+      <div class="daynum" style="background:linear-gradient(145deg,#f6a13c,#e8743b);box-shadow:0 12px 24px -6px rgba(246,161,60,.55),inset 0 1px 0 rgba(255,255,255,.4)">0</div>
+      <div class="daytitle">Kamis, 1 Juli 2025<span>Perjalanan Malang → Banyuwangi (mandiri)</span></div>
+    </div>
+
+<table><tr><th>Jam</th><th>Aktivitas</th><th>Lokasi / Catatan</th><th>Biaya</th></tr><tr><td>13:00</td><td>🚗 Gas! Road Trip Ayah &amp; Qibty Dimulai</td><td>Mobil pribadi (Ayah &amp; Qibty) · isi BBM penuh, cek ban &amp; saldo e-toll</td><td>—</td></tr><tr><td>13:00–20:00</td><td>🎶 Marathon 6–7 Jam, Playlist Qibty On</td><td>Via Lumajang–Jember–Genteng · jalur pegunungan, jaga stamina</td><td>BBM Rp275.400 · Tol Rp95.000</td></tr><tr><td>perjalanan</td><td>🍜 Pit Stop Kulineran Bareng Qibty</td><td>Sepanjang Malang–Banyuwangi</td><td>± Rp200.000 <span style="color:var(--txt-dim);font-size:10px">(est.)</span></td></tr><tr><td>malam</td><td>🛎️ Mendarat Manja di Santika</td><td>Menginap malam Kamis &amp; Jumat · siapkan e-voucher &amp; KTP saat check-in</td><td>Rp700rb × 2 malam</td></tr></table>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Hotel Santika"><img loading="lazy" alt="Hotel Santika Banyuwangi" src="assets/santika.jpg"></div>
+      <div class="body">
+        <span class="time">Malam Kamis</span>
+        <h3>🏨 Check-in Hotel Santika Banyuwangi</h3>
+        <div class="loc">JL. S. PARMAN, KOTA BANYUWANGI · ⭐ 4.5</div>
+        <p>Basecamp 2 malam pertama (Kamis &amp; Jumat). Bintang 4 di pusat kota, kolam renang, sarapan buffet variatif, parkir luas &amp; aman. Istirahat untuk mulai open trip esok pagi.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Hotel+Santika+Banyuwangi&query_place_id=ChIJ_SJTQ79a0S0RUhDAGcA9kdk" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="day">
+    <div class="dayhead">
+      <div class="daynum">1</div>
+      <div class="daytitle">Jumat, 2 Juli 2025<span>Djawatan · Green Island · Pulau Merah · Peserta: Ayah &amp; Qibty</span></div>
+    </div>
+
+<table><tr><th>Jam</th><th>Aktivitas</th><th>Lokasi / Catatan</th><th>Biaya</th></tr><tr><td>06:30</td><td>🚕 Ngegrab ke Titik Kumpul</td><td>Ayah &amp; Qibty · naik Grab</td><td>Grab Rp30rb</td></tr><tr><td>07:00–08:00</td><td>🙌 Dijemput, Petualangan Day 1 Mulai!</td><td>Open trip — meeting point · Peserta: Ayah &amp; Qibty</td><td>—</td></tr><tr><td>08:00–09:00</td><td>🚐 Cus ke Hutan Ajaib</td><td>Sarapan dulu di hotel sebelum dijemput</td><td>—</td></tr><tr><td>09:00–10:00</td><td>🌳 Qibty Jadi Putri Hutan di Djawatan</td><td>De Djawatan, Benculuk · datang pagi, cahaya terbaik &amp; belum ramai</td><td>Termasuk paket</td></tr><tr><td>10:00–11:00</td><td>🕌 Meluncur ke Pantai Mustika</td><td>Pancer, Pesanggaran · sholat Jumat di masjid sepanjang jalur (Ayah)</td><td>—</td></tr><tr><td>11:00–11:30</td><td>⛵ Naik Perahu ke Pulau Rahasia</td><td>Perahu dari Pantai Mustika · pakai pelampung, simpan HP di dry bag</td><td>Termasuk paket</td></tr><tr><td>11:30–13:30</td><td>🏝️ Qibty Nge-Raja Ampat di Green Island</td><td>"Mini Raja Ampat" · trekking ~15 mnt, pakai alas kaki anti-licin</td><td>Termasuk paket</td></tr><tr><td>13:30–14:00</td><td>🚿 Balik ke Daratan &amp; Segar Lagi</td><td>Bilas &amp; ganti baju di Pantai Mustika</td><td>—</td></tr><tr><td>14:00–14:15</td><td>🚗 Lanjut Buru Sunset</td><td>Jarak dekat, ±15 menit</td><td>—</td></tr><tr><td>14:15–17:00</td><td>🌅 Sunset Romantis Ayah &amp; Qibty di Pulau Merah</td><td>Pulau Merah · sunset ±17:30, bisa sewa tikar/payung</td><td>Termasuk paket</td></tr><tr><td>17:00–19:00</td><td>😌 Pulang Bawa Lelah &amp; Bahagia</td><td>Kembali ke Santika · makan malam Sego Tempong Mbok Wah</td><td>—</td></tr></table>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="De Djawatan"><img loading="lazy" alt="De Djawatan Forest" src="assets/djawatan.jpg"></div>
+      <div class="body">
+        <span class="time">09:00–10:00</span>
+        <h3>De Djawatan Forest</h3>
+        <div class="loc">BENCULUK, CLURING</div>
+        <p>Hutan trembesi raksasa berusia ratusan tahun, suasana magis ala "Lord of the Rings". Spot photo session ikonik di pagi hari.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=De+Djawatan+Forest&query_place_id=ChIJpTtZxWL-0y0R_a03VWh-8hU" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Green Island"><img loading="lazy" alt="Green Island Banyuwangi" src="assets/green-island.jpg"></div>
+      <div class="body">
+        <span class="time">11:30–13:30</span>
+        <h3>Green Island (Pulau Hijau)</h3>
+        <div class="loc">VIA PANTAI MUSTIKA, PESANGGARAN</div>
+        <p>"Mini Raja Ampat" Banyuwangi — naik perahu nelayan dari Pantai Mustika, lalu trekking ~15 menit ke puncak untuk panorama laut jernih. Pakai sepatu nyaman, cuaca panas.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Green+Island+Banyuwangi&query_place_id=ChIJzSv0OwAP1C0RiR7ffY0nLZk" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Pulau Merah"><img loading="lazy" alt="Pantai Pulau Merah" src="assets/pulau-merah.jpg"></div>
+      <div class="body">
+        <span class="time">14:15–17:00</span>
+        <h3>Pantai Pulau Merah</h3>
+        <div class="loc">PESANGGARAN</div>
+        <p>Pantai dengan bukit bertanah merah ikonik &amp; ombak surfing. Spot sunset terbaik untuk menutup hari pertama.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Pantai+Pulau+Merah&query_place_id=ChIJV2j6zHwF1C0RcbSa3eW45vc" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="day">
+    <div class="dayhead">
+      <div class="daynum">2</div>
+      <div class="daytitle">Sabtu, 3 Juli 2025<span>Menjangan · Pulau Tabuhan · Baluran · Open trip: Ayah &amp; Qibty</span></div>
+    </div>
+
+<table><tr><th>Jam</th><th>Aktivitas</th><th>Lokasi / Catatan</th><th>Biaya</th></tr><tr><td>06:30</td><td>🚕 Ngegrab ke Titik Kumpul</td><td>Ayah &amp; Qibty · naik Grab</td><td>Grab Rp30rb</td></tr><tr><td>07:00–08:30</td><td>📋 Briefing &amp; Cus ke Grand Watu Dodol</td><td>Grand Watu Dodol · Peserta: Ayah &amp; Qibty</td><td>—</td></tr><tr><td>08:30–09:00</td><td>📸 Qibty Photoshoot di Menjangan</td><td>Bawa action cam/kamera tahan air</td><td>Termasuk paket</td></tr><tr><td>09:00–09:30</td><td>🐠 Nyemplung Snorkeling Bareng Nemo</td><td>Bawa baju ganti · alat snorkel dari operator</td><td>Termasuk paket</td></tr><tr><td>08:50</td><td>🚆 Tim Kereta Berangkat: Mama Yani Cs</td><td>KA Eksekutif menuju Banyuwangi · simpan e-tiket</td><td>Kereta Rp265rb × 3</td></tr><tr><td>10:00–11:00</td><td>🍽️ Makan Siang di Pulau Privat</td><td>Disediakan operator</td><td>Termasuk paket</td></tr><tr><td>11:00–12:00</td><td>⛵ Menuju Surga Tersembunyi Tabuhan</td><td>Perahu dari GWD/Bangsring</td><td>—</td></tr><tr><td>12:00–13:00</td><td>🌊 Qibty Ngebut Jet Ski di Tabuhan</td><td>Air jernih, pasir putih · tak ada fasilitas, bawa air &amp; sampah kembali</td><td>Sewa jet ski Rp450rb</td></tr><tr><td>13:00–14:00</td><td>🚿 Balik ke GWD, Siap Safari</td><td>Bilas &amp; ganti baju</td><td>—</td></tr><tr><td>14:00–14:30</td><td>🚐 Konvoi ke Baluran</td><td>±1 jam · bawa air minum</td><td>—</td></tr><tr><td>14:30–17:00</td><td>🦌 Qibty Safari ala "Africa van Java"</td><td>Savana Bekol "Africa van Java" · sore satwa aktif, dilarang beri makan</td><td>Termasuk paket</td></tr><tr><td>14:55</td><td>🚉 Tim Kereta Mendarat di Banyuwangi</td><td>Stasiun Banyuwangi → Grab ke hotel</td><td>Grab Rp25rb</td></tr><tr><td>17:00–18:00</td><td>🧳 Ayah &amp; Qibty Ambil Koper, Pindah Dialoog</td><td>→ Hotel Dialoog Banyuwangi</td><td>Grab Rp50rb</td></tr></table>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Pulau Menjangan"><img loading="lazy" alt="Pulau Menjangan Banyuwangi" src="assets/menjangan.jpg"></div>
+      <div class="body">
+        <span class="time">08:30–09:30</span>
+        <h3>Pulau Menjangan + GWD</h3>
+        <div class="loc">VIA GRAND WATU DODOL, WONGSOREJO</div>
+        <p>Titik kumpul &amp; penyeberangan di Grand Watu Dodol (view Selat Bali). Snorkeling di perairan jernih Menjangan dengan terumbu karang.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Rest+Area+Grand+New+Watudodol&query_place_id=ChIJS4O7sjpH0S0RggCAWKQNxwo" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Pulau Tabuhan"><img loading="lazy" alt="Pulau Tabuhan" src="assets/tabuhan.jpg"></div>
+      <div class="body">
+        <span class="time">12:00–13:00</span>
+        <h3>Pulau Tabuhan</h3>
+        <div class="loc">VIA BANGSRING / GWD</div>
+        <p>"Hidden paradise" — pulau kecil tak berpenghuni, air super jernih &amp; pasir putih. Makan siang, naik <b>jet ski (Qibty)</b> &amp; photo session. Bawa kantong sampah, tak ada fasilitas permanen.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Pulau+Tabuhan&query_place_id=ChIJ0fOCRWw_0S0R6mpm3q8sGFo" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Baluran"><img loading="lazy" alt="Savana Baluran" src="assets/baluran.jpg"></div>
+      <div class="body">
+        <span class="time">14:30–17:00</span>
+        <h3>Taman Nasional Baluran</h3>
+        <div class="loc">SITUBONDO (DEKAT BANYUWANGI)</div>
+        <p>"Africa van Java" — savana Bekol dengan rusa, banteng &amp; merak liar plus Pantai Bama. Sore hari satwa aktif. Dilarang memberi makan satwa.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Bekol+Savana+TN+Baluran&query_place_id=ChIJO-0UDY4j0S0RsMOQ7VBSdvY" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="warn">🏨 <b>Malam Sabtu pindah hotel:</b> Check-in <b>Dialoog Banyuwangi</b> (resort view Selat Bali, Bali vibe). <b>Mama Yani, Aksa &amp; Atan</b> menyusul naik KA Eksekutif dari Malang (08:50) — tiba 14:55, langsung ke Dialoog. Tidur lebih awal — penjemputan trip Ijen mulai <b>00:30 dini hari Minggu</b>.</div>
+  </div>
+
+  <div class="day">
+    <div class="dayhead">
+      <div class="daynum">3</div>
+      <div class="daytitle">Minggu, 4 Juli 2025<span>Kawah Ijen Bluefire &amp; Drop Off · Peserta: Ayah &amp; Qibty</span></div>
+    </div>
+
+<table><tr><th>Jam</th><th>Aktivitas</th><th>Lokasi / Catatan</th><th>Biaya</th></tr><tr><td>00:15</td><td>🌙 Ngegrab Tengah Malam ke Titik Kumpul</td><td>Ayah &amp; Qibty · naik Grab</td><td>Grab Rp30rb</td></tr><tr><td>00:30–01:00</td><td>🔦 Misi Bluefire Ayah &amp; Qibty Dimulai!</td><td>Open trip · Peserta: Ayah &amp; Qibty</td><td>—</td></tr><tr><td>pagi</td><td>😴 Tim Santai: Mama Yani Cs Leyeh-leyeh</td><td>Tidak ikut ke Ijen · Hotel Dialoog</td><td>—</td></tr><tr><td>01:00–02:00</td><td>🚐 Meluncur ke Pos Paltuding</td><td>Suhu dingin 2–10°C, kenakan jaket sejak dari mobil</td><td>—</td></tr><tr><td>01:00–04:00</td><td>🔥 Ayah &amp; Qibty Buru Api Biru</td><td>Jaket tebal, masker, headlamp · trek ±3 km, ada ojek/troli berbayar</td><td>Termasuk paket</td></tr><tr><td>04:00–07:30</td><td>🌄 Qibty &amp; Sunrise di Atap Banyuwangi</td><td>Danau kawah toska · masker wajib dekat kawah (gas belerang)</td><td>Termasuk paket</td></tr><tr><td>07:30–08:30</td><td>🥾 Turun Gunung, Misi Selesai</td><td>Sarapan di warung Paltuding</td><td>—</td></tr><tr><td>08:30–09:30</td><td>🎉 Drop Off, Trip Kelar!</td><td>Selesai trip</td><td>—</td></tr><tr><td>09:30</td><td>🤗 Reuni Bareng Keluarga di Dialoog</td><td>Naik Grab, berkumpul dengan keluarga</td><td>Grab Rp30rb</td></tr><tr><td>siang</td><td>🏠 Road Trip Pulang ke Malang</td><td>Mobil pribadi, via jalur Pasuruan · istirahat cukup dulu sebelum nyetir</td><td>BBM Rp275.400 · Tol Rp95.000</td></tr></table>
+
+  <div class="card">
+      <div class="imgwrap" data-fallback="Kawah Ijen"><img loading="lazy" alt="Kawah Ijen Bluefire" src="assets/ijen.jpg"></div>
+      <div class="body">
+        <span class="time">01:00–07:30</span>
+        <h3>🔥 Kawah Ijen — Bluefire</h3>
+        <div class="loc">PALTUDING, LICIN</div>
+        <p>Api biru langka dari gas belerang (hanya 2 di dunia). Pendakian dini hari ke spot bluefire, lalu sunrise &amp; danau kawah asam terbesar dunia berwarna toska + pohon ikonik. Pastikan reservasi e-ticket online + surat sehat.</p>
+        <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Wisata+Kawah+Ijen&query_place_id=ChIJWVGYkE1E0S0RM5UGDgJ9Uzk" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+      </div>
+    </div>
+
+  <div class="warn">⚠️ <b>Catatan Ijen:</b> Open trip dimulai dari Dialoog dini hari. Wajib reservasi e-ticket via <b>tiket.bbksdajatim.org</b> + surat sehat (biasanya diurus operator — konfirmasi ke penyelenggara). Ijen <b>tutup Jumat minggu pertama</b> (Minggu 4 Juli aman).</div>
+  </div>
+
+  <div class="sectit">
+    <div class="ic">🏨</div>
+    <h2>Hotel Anda<span>Rencana menginap 3 malam</span></h2>
+  </div>
+
+  <div class="rec">
+    <img class="rec-img" loading="lazy" alt="Hotel Santika Banyuwangi" src="assets/santika.jpg">
+    <div class="top"><h3>Hotel Santika Banyuwangi<span class="pick">2 MALAM</span></h3><span class="rate">⭐ 4.5</span></div>
+    <div class="tag">MALAM KAMIS &amp; JUMAT · Bintang 4 · Kota</div>
+    <p>Basecamp 2 malam pertama. Pusat kota, dekat meeting point open trip, kolam renang, sarapan buffet, parkir aman. Praktis untuk Hari 1 &amp; persiapan Hari 2.</p>
+    <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Hotel+Santika+Banyuwangi&query_place_id=ChIJ_SJTQ79a0S0RUhDAGcA9kdk" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+  </div>
+
+  <div class="rec">
+    <img class="rec-img" loading="lazy" alt="Dialoog Banyuwangi" src="assets/hotel-dialog.jpg">
+    <div class="top"><h3>Dialoog Banyuwangi<span class="pick">1 MALAM</span></h3><span class="rate">⭐ 4.6</span></div>
+    <div class="tag">MALAM SABTU · Resort · Kalipuro</div>
+    <p>Resort "Bali vibe" dengan view Selat Bali &amp; sunrise. Taman &amp; kolam estetik. Lokasi di Kalipuro lebih dekat ke jalur Ijen — pas untuk penjemputan dini hari Minggu.</p>
+    <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Dialoog+Banyuwangi&query_place_id=ChIJ0QgCKfxE0S0RZKKbcM72EOA" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+  </div>
+
+  <div class="sectit">
+    <div class="ic">🍽️</div>
+    <h2>Tempat Makan Rekomendasi<span>Kuliner khas Banyuwangi</span></h2>
+  </div>
+
+  <div class="rec">
+    <div class="top"><h3>Sego Tempong Mbok Wah<span class="pick">LEGENDARIS</span></h3><span class="rate">⭐ 4.5</span></div>
+    <div class="tag">Nasi tempong · Glagah · Buka 09–22 tiap hari</div>
+    <p>Paling legendaris. Sambal tempong segar &amp; pedas, cumi hitam, banyak pilihan lauk. Cocok untuk makan malam di kota.</p>
+    <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Sego+Tempong+Mbok+Wah&query_place_id=ChIJLT9aTUxF0S0RHT2VtywgBBI" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+  </div>
+
+  <div class="rec">
+    <div class="top"><h3>Warung Soto Ayam Surabaya P. Slamet<span class="pick">FAVORIT</span></h3><span class="rate">⭐ 4.5</span></div>
+    <div class="tag">Soto ayam · Penganjuran · Buka 07–21</div>
+    <p>Soto ayam terbaik di kota, porsi ayam melimpah, Rp10–15rb. Pas untuk sarapan sebelum/sesudah trip.</p>
+    <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Warung+Soto+Ayam+Surabaya+P.+Slamet&query_place_id=ChIJgy64-zFF0S0RwG7oFWJdWag" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+  </div>
+
+  <div class="rec">
+    <div class="top"><h3>Pulo Merah Cafe &amp; Resto</h3><span class="rate">⭐ 4.9</span></div>
+    <div class="tag">Ikan bakar + sunset · Pancer, Pulau Merah</div>
+    <p>Ikan bakar dengan view sunset Pulau Merah. Harga ramah. Ideal makan sore di Hari 1.</p>
+    <a class="gmap" href="https://www.google.com/maps/search/?api=1&query=Pulo+Merah+Cafe+%26+Resto&query_place_id=ChIJpaRio38P1C0RrAo9grzhxzs" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>
+  </div>
+
+  <div class="sectit">
+    <div class="ic">💰</div>
+    <h2>Rincian Biaya<span>Estimasi total pengeluaran</span></h2>
+  </div>
+
+  <table class="budget"><tr><th>Item</th><th>Rincian</th><th>Biaya</th></tr><tr><td>BBM (berangkat)</td><td>17 liter × Rp 16.200 · Malang→Banyuwangi</td><td>Rp 275.400</td></tr><tr><td>BBM (pulang)</td><td>17 liter × Rp 16.200 · Banyuwangi→Malang</td><td>Rp 275.400</td></tr><tr><td>Tol (berangkat)</td><td>Malang→Banyuwangi</td><td>Rp 95.000</td></tr><tr><td>Tol (pulang)</td><td>Banyuwangi→Malang</td><td>Rp 95.000</td></tr><tr><td>Makan rest area</td><td>Sepanjang perjalanan <span class="est">(estimasi)</span></td><td>± Rp 200.000</td></tr><tr><td>Hotel Santika</td><td>Rp 700.000 × 2 malam</td><td>Rp 1.400.000</td></tr><tr><td>Hotel Dialoog</td><td>Rp 2.450.000 × 1 malam</td><td>Rp 2.450.000</td></tr><tr><td>Open trip</td><td>Rp 1.500.000 × 2 (Ayah &amp; Qibty)</td><td>Rp 3.000.000</td></tr><tr><td>Tiket kereta eksekutif</td><td>Rp 265.000 × 3 (Mama Yani, Aksa, Atan)</td><td>Rp 795.000</td></tr><tr><td>Sewa jet ski</td><td>Pulau Tabuhan (Qibty)</td><td>Rp 450.000</td></tr><tr><td>Grab (Mama Yani dkk)</td><td>Stasiun Banyuwangi → Dialoog</td><td>Rp 25.000</td></tr><tr><td>Grab hotel → meeting point</td><td>Jumat, Sabtu, Minggu · 3 × Rp 30.000</td><td>Rp 90.000</td></tr><tr><td>Grab Ayah &amp; Qibty</td><td>Santika ambil koper → Dialoog (Sabtu)</td><td>Rp 50.000</td></tr><tr><td>Grab Ayah &amp; Qibty</td><td>Ijen → Dialoog (Minggu 09:30)</td><td>Rp 30.000</td></tr><tr class="total"><td>Total</td><td><span class="est">termasuk estimasi makan</span></td><td>± Rp 9.230.800</td></tr></table>
+
+  <div class="foot">
+    <b>Tips:</b> Hari 1 jatuh Jumat — atur waktu sholat Jumat di sela perjalanan Djawatan→Mustika. Bawa jaket tebal, masker respirator &amp; headlamp untuk Ijen (Hari 3 dini hari). Konfirmasi ke penyelenggara open trip soal e-ticket Ijen &amp; titik penjemputan dari Dialoog.
+    <span class="fine">Jadwal mengikuti open trip; jam dapat berubah sesuai operator. Foto: Wikimedia Commons. Dibuat oleh Claude AI Travel Agent.</span>
+  </div>
+
+</div>
+</body>
+</html>
